@@ -148,3 +148,21 @@ cd admin_frontend && npm install && npm run dev   # port 5174
 ## No Test Framework
 
 No test runner is configured. Do not assume Jest, Vitest, or any other framework exists.
+
+## Cursor Cloud specific instructions
+
+This environment runs the full stack with Docker Compose. There is no systemd: if `docker` is missing or the daemon is down, install Docker CE, write `/etc/docker/daemon.json` with `storage-driver: fuse-overlayfs` and `features.containerd-snapshotter: false` (required for Docker 29), then start `sudo dockerd` in a long lived session.
+
+Copy `.env.example` to `.env` at the repo root (gitignored). Give `SENDGRID_API_KEY` a non empty placeholder so `email_service` can boot. The backend `depends_on` that service. A real SendGrid key is needed only to deliver email OTP.
+
+First run database: committed Prisma migrations do not include a baseline for `users`. Use `docker compose exec backend npx prisma db push` then `docker compose exec backend npm run seed`. `prisma migrate deploy` fails with relation "users" does not exist.
+
+Prisma `binaryTargets` must include `linux-musl-openssl-3.0.x` for x86_64 Alpine (`node:20-alpine`). Without it `/api/health` reports database Connection failed.
+
+After the first `docker compose up`, host `*/node_modules` dirs can be root owned empty bind mount points. `chown` them to the ubuntu user before a host `npm install`.
+
+Frontends ship no ESLint config file, so `npm run lint` fails as committed. `main_frontend` and `admin_frontend` `npm run build` (`tsc && vite build`) currently fail on pre existing type errors. Dev mode via Compose (`npm run dev`) is the supported run path. Backend `npm run build` (`tsc`) succeeds inside the container.
+
+`POST /api/auth/token` compares passwords with bcrypt, while Better Auth stores scrypt hashes. Browser login uses the session cookie then `GET /api/auth/jwt-from-session` for the JWT. Sign in requires an `Origin` header (Better Auth CSRF).
+
+No test runner is configured.

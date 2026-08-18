@@ -20,7 +20,7 @@
     },
     "register": {
       "title": "Créer un compte",
-      "subtitle": "Commencez avec AppTemplate",
+      "subtitle": "Commencez avec Baatz",
       "haveAccount": "Vous avez déjà un compte ?",
       "signIn": "Se connecter"
     },
@@ -28,6 +28,7 @@
       "emailLabel": "E-mail",
       "passwordLabel": "Mot de passe",
       "fullNameLabel": "Nom complet",
+      "fullNamePlaceholder": "Votre nom",
       "confirmPasswordLabel": "Confirmez le mot de passe",
       "emailPlaceholder": "vous@example.com",
       "passwordPlaceholder": "Saisissez votre mot de passe",
@@ -38,6 +39,7 @@
       "loginFailed": "Échec de la connexion",
       "registerButton": "Créer le compte",
       "registerButtonLoading": "Création du compte...",
+      "registerFailed": "Échec de l'inscription",
       "passwordsDoNotMatch": "Les mots de passe ne correspondent pas",
       "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères"
     },
@@ -46,6 +48,7 @@
       "description": "Saisissez le code à 6 chiffres de votre application d'authentification",
       "descriptionBackup": "Saisissez l'un de vos codes de secours",
       "codeLabel": "Code de vérification",
+      "codePlaceholder": "000000",
       "trustDevice": "Faire confiance à cet appareil pendant 30 jours",
       "verify": "Vérifier",
       "verifyLoading": "Vérification...",
@@ -71,7 +74,35 @@
       "verifyLoading": "Vérification...",
       "backToLogin": "← Retour à la connexion",
       "errorInvalidCode": "Code de vérification invalide"
+    },
+    "setup2fa": {
+      "enableTitle": "Activer l'authentification à deux facteurs",
+      "enableDescription": "Ajoutez une couche de sécurité avec une application d'authentification.",
+      "confirmPassword": "Confirmez votre mot de passe",
+      "continue": "Continuer",
+      "processing": "Traitement...",
+      "cancel": "Annuler",
+      "scanTitle": "Scanner le QR code",
+      "scanDescription": "Ouvrez votre application d'authentification et scannez ce QR code.",
+      "manualCode": "Ou saisissez ce code manuellement :",
+      "nextVerify": "Suivant : vérifier le code",
+      "verifyTitle": "Vérifier le code",
+      "verifyDescription": "Saisissez le code à 6 chiffres de votre application d'authentification.",
+      "back": "Retour",
+      "verifyEnable": "Vérifier et activer",
+      "successTitle": "2FA activée",
+      "successDescription": "Enregistrez ces codes de secours dans un endroit sûr.",
+      "important": "Important",
+      "backupOnce": "Chaque code de secours ne peut être utilisé qu'une fois. Conservez-les en sécurité.",
+      "copyCodes": "Copier tous les codes",
+      "done": "Terminé",
+      "enableFailed": "Impossible d'activer la 2FA"
     }
+  },
+  "theme": {
+    "toggle": "Changer le thème",
+    "toLight": "Passer en mode clair",
+    "toDark": "Passer en mode sombre"
   },
   "pages": {
     "featureOne": { "title": "Exemple de fonctionnalité 1" },
@@ -83,7 +114,7 @@
     "loading": "Chargement..."
   },
   "home": {
-    "title": "AppTemplate",
+    "title": "Baatz",
     "subtitle": "Modèle full-stack avec architecture réseau sécurisée en DMZ",
     "status": {
       "checking": "Vérification en cours...",
@@ -152,7 +183,7 @@
       "description": "Menu avec liens rapides"
     },
     "footer": {
-      "text": "AppTemplate · Architecture sécurisée avec segmentation réseau · React + Express + PostgreSQL + NGINX"
+      "text": "Baatz · Architecture sécurisée avec segmentation réseau · React + Express + PostgreSQL + NGINX"
     },
     "featuresList": {
       "twoFa": {

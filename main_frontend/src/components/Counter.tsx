@@ -1,7 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@shared/auth';
+import { Badge, Button, Card } from './ui';
 
 const Counter = () => {
+  const { t } = useTranslation('common');
   const { jwtToken } = useAuth();
   const [count, setCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
@@ -17,7 +20,7 @@ const Counter = () => {
 
   const fetchCount = useCallback(async () => {
     if (!jwtToken) {
-      setError('No JWT token available. Please log out and log in again.');
+      setError(t('components.counter.errors.noJwt'));
       setLoading(false);
       return;
     }
@@ -25,22 +28,22 @@ const Counter = () => {
     try {
       const res = await fetch('/api/counter', { headers: authHeaders() });
       if (res.status === 401) {
-        setError('Unauthorized: your JWT token is missing or expired.');
+        setError(t('components.counter.errors.unauthorized'));
         return;
       }
       if (res.status === 403) {
-        setError('Forbidden: your role does not have access to this endpoint.');
+        setError(t('components.counter.errors.forbidden'));
         return;
       }
-      if (!res.ok) throw new Error(`Server error ${res.status}`);
+      if (!res.ok) throw new Error(t('components.counter.errors.fetchFailed'));
       const data = await res.json() as { count: number };
       setCount(data.count);
     } catch (err) {
-      setError((err as Error).message ?? 'Failed to fetch counter');
+      setError((err as Error).message ?? t('components.counter.errors.fetchFailed'));
     } finally {
       setLoading(false);
     }
-  }, [jwtToken, authHeaders]);
+  }, [jwtToken, authHeaders, t]);
 
   useEffect(() => {
     fetchCount();
@@ -48,7 +51,7 @@ const Counter = () => {
 
   const handleIncrement = async () => {
     if (!jwtToken) {
-      setError('No JWT token. Please log out and log in again.');
+      setError(t('components.counter.errors.noJwtShort'));
       return;
     }
     setIncrementing(true);
@@ -59,19 +62,19 @@ const Counter = () => {
         headers: authHeaders(),
       });
       if (res.status === 401) {
-        setError('Unauthorized: JWT token is missing or expired.');
+        setError(t('components.counter.errors.unauthorized'));
         return;
       }
       if (res.status === 403) {
-        setError('Forbidden: your role does not have access to this endpoint.');
+        setError(t('components.counter.errors.forbidden'));
         return;
       }
-      if (!res.ok) throw new Error(`Server error ${res.status}`);
+      if (!res.ok) throw new Error(t('components.counter.errors.incrementFailed'));
       const data = await res.json() as { count: number; changedBy: string };
       setCount(data.count);
       setLastChangedBy(data.changedBy);
     } catch (err) {
-      setError((err as Error).message ?? 'Failed to increment counter');
+      setError((err as Error).message ?? t('components.counter.errors.incrementFailed'));
     } finally {
       setIncrementing(false);
     }
@@ -79,7 +82,7 @@ const Counter = () => {
 
   const handleDecrement = async () => {
     if (!jwtToken) {
-      setError('No JWT token. Please log out and log in again.');
+      setError(t('components.counter.errors.noJwtShort'));
       return;
     }
     setDecrementing(true);
@@ -90,110 +93,84 @@ const Counter = () => {
         headers: authHeaders(),
       });
       if (res.status === 401) {
-        setError('Unauthorized: JWT token is missing or expired.');
+        setError(t('components.counter.errors.unauthorized'));
         return;
       }
       if (res.status === 403) {
-        setError('Forbidden: your role does not have access to this endpoint.');
+        setError(t('components.counter.errors.forbidden'));
         return;
       }
-      if (!res.ok) throw new Error(`Server error ${res.status}`);
+      if (!res.ok) throw new Error(t('components.counter.errors.decrementFailed'));
       const data = await res.json() as { count: number; changedBy: string };
       setCount(data.count);
       setLastChangedBy(data.changedBy);
     } catch (err) {
-      setError((err as Error).message ?? 'Failed to decrement counter');
+      setError((err as Error).message ?? t('components.counter.errors.decrementFailed'));
     } finally {
       setDecrementing(false);
     }
   };
 
   return (
-    <div className="bg-surface dark:bg-surface-dark rounded-lg border border-border dark:border dark:border-border-dark p-6 shadow-sm">
+    <Card>
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h3 className="font-semibold text-textPrimary dark:text-textPrimary-dark">Counter Test</h3>
-          <p className="text-xs text-textSecondary dark:text-textSecondary-dark mt-0.5">
-            Writes to the database via a JWT-protected endpoint
+          <h3 className="font-semibold text-lg text-textPrimary dark:text-textPrimary-dark">
+            {t('components.counter.title')}
+          </h3>
+          <p className="text-sm text-textSecondary dark:text-textSecondary-dark mt-0.5">
+            {t('components.counter.subtitle')}
           </p>
         </div>
-        <span
-          className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${
-            jwtToken
-              ? 'bg-status-success-bg dark:bg-status-success-bg-dark text-status-success dark:text-status-success-dark'
-              : 'bg-status-error-bg dark:bg-status-error-bg-dark text-status-error dark:text-status-error-dark'
-          }`}
-        >
-          {jwtToken ? 'JWT active' : 'No JWT'}
-        </span>
+        <Badge tone={jwtToken ? 'success' : 'error'}>
+          {jwtToken ? t('components.counter.jwtActive') : t('components.counter.noJwt')}
+        </Badge>
       </div>
 
       {error && (
-        <div className="mb-4 rounded-md bg-status-error-bg dark:bg-status-error-bg-dark px-4 py-3 text-sm text-status-error dark:text-status-error-dark">
-          {error}
-        </div>
+        <p className="mb-4 text-sm text-status-error dark:text-status-error-dark">{error}</p>
       )}
 
       <div className="flex items-center gap-6">
         <div className="flex-1 text-center">
           {loading ? (
-            <span className="text-textSecondary dark:text-textSecondary-dark text-sm">Loading…</span>
+            <span className="text-textSecondary dark:text-textSecondary-dark text-base">
+              {t('components.counter.loading')}
+            </span>
           ) : (
-            <span className="text-6xl font-bold text-primary tabular-nums">
+            <span className="text-6xl font-bold text-primary dark:text-primary-dark tabular-nums">
               {count ?? '—'}
             </span>
           )}
         </div>
         <div className="flex flex-col sm:flex-row gap-2">
-          <button
+          <Button
+            variant="outline"
             onClick={handleDecrement}
             disabled={decrementing || incrementing || loading || !jwtToken}
-            className="flex-shrink-0 inline-flex items-center justify-center gap-2 rounded-lg border border-border dark:border-border-dark bg-surface dark:bg-surface-dark px-5 py-3 text-sm font-semibold text-textPrimary dark:text-textPrimary-dark hover:bg-primary/10 dark:hover:bg-background-dark disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            {decrementing ? (
-              <>
-                <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                </svg>
-                Decrementing…
-              </>
-            ) : (
-              '− Decrement'
-            )}
-          </button>
-          <button
+            {decrementing ? t('components.counter.decrementing') : t('components.counter.decrement')}
+          </Button>
+          <Button
             onClick={handleIncrement}
             disabled={incrementing || decrementing || loading || !jwtToken}
-            className="flex-shrink-0 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-on-light dark:text-primary-on-dark hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            {incrementing ? (
-              <>
-                <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                </svg>
-                Incrementing…
-              </>
-            ) : (
-              '+ Increment'
-            )}
-          </button>
+            {incrementing ? t('components.counter.incrementing') : t('components.counter.increment')}
+          </Button>
         </div>
       </div>
 
       {lastChangedBy && (
-        <p className="mt-3 text-xs text-textSecondary dark:text-textSecondary-dark text-center">
-          Last change by <span className="font-medium text-textPrimary dark:text-textPrimary-dark">{lastChangedBy}</span>
+        <p className="mt-3 text-sm text-textSecondary dark:text-textSecondary-dark text-center">
+          {t('components.counter.lastChangedBy', { name: lastChangedBy })}
         </p>
       )}
 
-      <div className="mt-4 rounded-md bg-primary px-3 py-2 text-xs text-primary-on-light dark:text-primary-on-dark">
-        <span className="font-semibold">Middleware proof:</span> each increment call includes{' '}
-        <code className="font-mono">Authorization: Bearer &lt;token&gt;</code> and is validated by the
-        centralized <code className="font-mono">jwtAuth</code> middleware before touching the database.
+      <div className="mt-4 rounded-lg bg-primary-muted dark:bg-primary-muted-dark px-3 py-2 text-sm text-textPrimary dark:text-textPrimary-dark">
+        <span className="font-semibold">{t('components.counter.middlewareProofTitle')}</span>{' '}
+        {t('components.counter.middlewareProofBody')}
       </div>
-    </div>
+    </Card>
   );
 };
 

@@ -20,7 +20,7 @@
     },
     "register": {
       "title": "Create Account",
-      "subtitle": "Get started with AppTemplate",
+      "subtitle": "Get started with Baatz",
       "haveAccount": "Already have an account?",
       "signIn": "Sign in"
     },
@@ -28,6 +28,7 @@
       "emailLabel": "Email",
       "passwordLabel": "Password",
       "fullNameLabel": "Full Name",
+      "fullNamePlaceholder": "Your name",
       "confirmPasswordLabel": "Confirm Password",
       "emailPlaceholder": "you@example.com",
       "passwordPlaceholder": "Enter your password",
@@ -38,6 +39,7 @@
       "loginFailed": "Login failed",
       "registerButton": "Create Account",
       "registerButtonLoading": "Creating account...",
+      "registerFailed": "Registration failed",
       "passwordsDoNotMatch": "Passwords do not match",
       "passwordTooShort": "Password must be at least 8 characters"
     },
@@ -46,6 +48,7 @@
       "description": "Enter the 6-digit code from your authenticator app",
       "descriptionBackup": "Enter one of your backup codes",
       "codeLabel": "Verification Code",
+      "codePlaceholder": "000000",
       "trustDevice": "Trust this device for 30 days",
       "verify": "Verify",
       "verifyLoading": "Verifying...",
@@ -71,7 +74,35 @@
       "verifyLoading": "Verifying...",
       "backToLogin": "← Back to login",
       "errorInvalidCode": "Invalid verification code"
+    },
+    "setup2fa": {
+      "enableTitle": "Enable two-factor authentication",
+      "enableDescription": "Add an extra layer of security with an authenticator app.",
+      "confirmPassword": "Confirm your password",
+      "continue": "Continue",
+      "processing": "Processing...",
+      "cancel": "Cancel",
+      "scanTitle": "Scan QR code",
+      "scanDescription": "Open your authenticator app and scan this QR code.",
+      "manualCode": "Or enter this code manually:",
+      "nextVerify": "Next: verify code",
+      "verifyTitle": "Verify your code",
+      "verifyDescription": "Enter the 6-digit code from your authenticator app.",
+      "back": "Back",
+      "verifyEnable": "Verify and enable",
+      "successTitle": "2FA enabled",
+      "successDescription": "Save these backup codes in a secure location.",
+      "important": "Important",
+      "backupOnce": "Each backup code can only be used once. Store them securely.",
+      "copyCodes": "Copy all codes",
+      "done": "Done",
+      "enableFailed": "Failed to enable 2FA"
     }
+  },
+  "theme": {
+    "toggle": "Toggle color theme",
+    "toLight": "Switch to light mode",
+    "toDark": "Switch to dark mode"
   },
   "pages": {
     "featureOne": { "title": "Example Feature One" },
@@ -83,7 +114,7 @@
     "loading": "Loading..."
   },
   "home": {
-    "title": "AppTemplate",
+    "title": "Baatz",
     "subtitle": "Full-stack starter template with secure DMZ architecture",
     "status": {
       "checking": "Checking...",
@@ -152,7 +183,7 @@
       "description": "Menu with quick links"
     },
     "footer": {
-      "text": "AppTemplate · Secure architecture with network segmentation · React + Express + PostgreSQL + NGINX"
+      "text": "Baatz · Secure architecture with network segmentation · React + Express + PostgreSQL + NGINX"
     },
     "featuresList": {
       "twoFa": {

@@ -1,11 +1,14 @@
 import { useState, FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@shared/auth';
+import { Button, Input } from './ui';
 
 interface RegisterFormProps {
   onSuccess?: () => void;
 }
 
 const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
+  const { t } = useTranslation('common');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -19,12 +22,12 @@ const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
     setError('');
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError(t('auth.form.passwordsDoNotMatch'));
       return;
     }
 
     if (password.length < 8) {
-      setError('Password must be at least 8 characters');
+      setError(t('auth.form.passwordTooShort'));
       return;
     }
 
@@ -32,11 +35,10 @@ const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
 
     try {
       await register(name, email, password);
-      if (onSuccess) {
-        onSuccess();
-      }
-    } catch (err: any) {
-      setError(err.message || 'Registration failed');
+      onSuccess?.();
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : t('auth.form.registerFailed');
+      setError(message);
     } finally {
       setLoading(false);
     }
@@ -44,81 +46,56 @@ const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div>
-        <label htmlFor="name" className="block text-sm font-medium text-textSecondary dark:text-textSecondary-dark mb-1">
-          Full Name
-        </label>
-        <input
-          id="name"
-          type="text"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-          className="w-full px-3 py-2 border border-border dark:border dark:border-border-dark rounded-lg bg-surface dark:bg-surface-dark focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
-          placeholder="John Doe"
-        />
-      </div>
-
-      <div>
-        <label htmlFor="email" className="block text-sm font-medium text-textSecondary dark:text-textSecondary-dark mb-1">
-          Email
-        </label>
-        <input
-          id="email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          className="w-full px-3 py-2 border border-border dark:border dark:border-border-dark rounded-lg bg-surface dark:bg-surface-dark focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
-          placeholder="you@example.com"
-        />
-      </div>
-
-      <div>
-        <label htmlFor="password" className="block text-sm font-medium text-textSecondary dark:text-textSecondary-dark mb-1">
-          Password
-        </label>
-        <input
-          id="password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          minLength={8}
-          className="w-full px-3 py-2 border border-border dark:border dark:border-border-dark rounded-lg bg-surface dark:bg-surface-dark focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
-          placeholder="Min 8 characters"
-        />
-      </div>
-
-      <div>
-        <label htmlFor="confirmPassword" className="block text-sm font-medium text-textSecondary dark:text-textSecondary-dark mb-1">
-          Confirm Password
-        </label>
-        <input
-          id="confirmPassword"
-          type="password"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          required
-          minLength={8}
-          className="w-full px-3 py-2 border border-border dark:border dark:border-border-dark rounded-lg bg-surface dark:bg-surface-dark focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
-          placeholder="Confirm your password"
-        />
-      </div>
+      <Input
+        id="name"
+        type="text"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        required
+        autoComplete="name"
+        label={t('auth.form.fullNameLabel')}
+        placeholder={t('auth.form.fullNamePlaceholder')}
+      />
+      <Input
+        id="email"
+        type="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        required
+        autoComplete="email"
+        label={t('auth.form.emailLabel')}
+        placeholder={t('auth.form.emailPlaceholder')}
+      />
+      <Input
+        id="password"
+        type="password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        required
+        minLength={8}
+        autoComplete="new-password"
+        label={t('auth.form.passwordLabel')}
+        placeholder={t('auth.form.passwordMinPlaceholder')}
+      />
+      <Input
+        id="confirmPassword"
+        type="password"
+        value={confirmPassword}
+        onChange={(e) => setConfirmPassword(e.target.value)}
+        required
+        minLength={8}
+        autoComplete="new-password"
+        label={t('auth.form.confirmPasswordLabel')}
+        placeholder={t('auth.form.passwordConfirmPlaceholder')}
+      />
 
       {error && (
-        <div className="bg-status-error-bg dark:bg-status-error-bg-dark text-status-error dark:text-status-error-dark px-4 py-3 rounded-lg text-sm">
-          {error}
-        </div>
+        <p className="text-sm text-status-error dark:text-status-error-dark">{error}</p>
       )}
 
-      <button
-        type="submit"
-        disabled={loading}
-        className="w-full bg-primary text-white dark:text-primary-on-dark py-2 px-4 rounded-lg hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
-      >
-        {loading ? 'Creating account...' : 'Create Account'}
-      </button>
+      <Button type="submit" fullWidth disabled={loading}>
+        {loading ? t('auth.form.registerButtonLoading') : t('auth.form.registerButton')}
+      </Button>
     </form>
   );
 };

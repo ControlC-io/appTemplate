@@ -139,39 +139,18 @@ Do not put raw hex in components (`bg-[#0057A4]`). Use tokens.
 
 ---
 
-## Component patterns (for the next step)
+## Component primitives
 
-This template does **not** have `src/components/ui/` yet. Screens still inline Tailwind on forms and cards. After token validation, adapt those existing components in place. Suggested patterns:
+Reusable controls live in `main_frontend/src/components/ui/`. They apply tokens and `dark:` variants. Pass translated `children` / `label` from the parent; do not hardcode copy inside the primitives.
 
-### Button — Filled
 ```tsx
-<button className="min-h-touch bg-primary text-primary-on-light dark:text-primary-on-dark rounded-lg font-semibold px-touch py-touch-y hover:bg-primary-hover transition-colors">
-  Action
-</button>
+import { Button, Input, Card, Badge } from "../components/ui";
+
+<Button type="submit" fullWidth>{t("auth.form.loginButton")}</Button>
+<Button variant="secondary">{t("auth.form.loginButton")}</Button>
+<Input id="email" label={t("auth.form.emailLabel")} />
+<Card>{/* content */}</Card>
+<Badge tone="success">{t("components.counter.jwtActive")}</Badge>
 ```
 
-### Button — Gold
-```tsx
-<button className="min-h-touch bg-secondary text-secondary-on-light dark:text-secondary-on-dark rounded-lg font-semibold px-touch py-touch-y hover:bg-secondary-hover transition-colors">
-  Action
-</button>
-```
-
-### Text Input
-```tsx
-<input className="w-full min-h-touch px-touch py-touch-y bg-surface dark:bg-surface-dark border border-border dark:border-border-dark rounded-lg text-base text-textPrimary dark:text-textPrimary-dark focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary-dark" />
-```
-
-### Card / Panel
-```tsx
-<div className="bg-surface dark:bg-surface-dark border border-border dark:border-border-dark rounded-xl shadow-sm p-6">
-  {/* content */}
-</div>
-```
-
-### Status Badge
-```tsx
-<span className="px-3 py-1 rounded-full text-sm font-semibold bg-status-success-bg text-status-success dark:bg-status-success-bg-dark dark:text-status-success-dark">
-  Active
-</span>
-```
+Existing forms (`LoginForm`, `RegisterForm`, `Counter`, `ThemeToggle`, `TwoFactorSetup`) now use these primitives. Page layouts are unchanged until the next step.

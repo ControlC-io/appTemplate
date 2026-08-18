@@ -1,6 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@shared/auth';
+import { Button, Card, Input } from './ui';
 
 interface TwoFactorSetupProps {
   onComplete?: () => void;
@@ -8,6 +10,7 @@ interface TwoFactorSetupProps {
 }
 
 const TwoFactorSetup = ({ onComplete, onCancel }: TwoFactorSetupProps) => {
+  const { t } = useTranslation('common');
   const [step, setStep] = useState<'password' | 'qrcode' | 'verify' | 'backup'>('password');
   const [password, setPassword] = useState('');
   const [totpUri, setTotpUri] = useState('');
@@ -27,8 +30,9 @@ const TwoFactorSetup = ({ onComplete, onCancel }: TwoFactorSetupProps) => {
       setTotpUri(data.totpURI);
       setBackupCodes(data.backupCodes);
       setStep('qrcode');
-    } catch (err: any) {
-      setError(err.message || 'Failed to enable 2FA');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : t('auth.setup2fa.enableFailed');
+      setError(message);
     } finally {
       setLoading(false);
     }
@@ -42,193 +46,172 @@ const TwoFactorSetup = ({ onComplete, onCancel }: TwoFactorSetupProps) => {
     try {
       await verify2FASetup(verificationCode);
       setStep('backup');
-    } catch (err: any) {
-      setError(err.message || 'Invalid verification code');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : t('auth.twoFactor.errorInvalidCode');
+      setError(message);
     } finally {
       setLoading(false);
     }
   };
 
   const handleComplete = () => {
-    if (onComplete) {
-      onComplete();
-    }
+    onComplete?.();
   };
 
   const handleCopyBackupCodes = () => {
     navigator.clipboard.writeText(backupCodes.join('\n'));
   };
 
+  const secret = totpUri.split('secret=')[1]?.split('&')[0];
+
   return (
     <div className="max-w-2xl mx-auto">
       {step === 'password' && (
-        <div className="bg-surface dark:bg-surface-dark rounded-lg shadow-lg p-8 border border-border dark:border dark:border-border-dark">
-          <h2 className="text-2xl font-bold text-textPrimary dark:text-textPrimary-dark mb-4">Enable Two-Factor Authentication</h2>
+        <Card className="p-8">
+          <h2 className="text-2xl font-bold text-textPrimary dark:text-textPrimary-dark mb-4">
+            {t('auth.setup2fa.enableTitle')}
+          </h2>
           <p className="text-textSecondary dark:text-textSecondary-dark mb-6">
-            Add an extra layer of security to your account by enabling two-factor authentication.
-            You'll need an authenticator app like Google Authenticator, Authy, or Microsoft Authenticator.
+            {t('auth.setup2fa.enableDescription')}
           </p>
 
           <form onSubmit={handleEnableTwoFactor} className="space-y-4">
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-textSecondary dark:text-textSecondary-dark mb-1">
-                Confirm Your Password
-              </label>
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="w-full px-3 py-2 border border-border dark:border dark:border-border-dark rounded-lg bg-surface dark:bg-surface-dark focus:outline-none focus:ring-2 focus:ring-primary"
-                placeholder="Enter your password"
-              />
-            </div>
+            <Input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              autoComplete="current-password"
+              label={t('auth.setup2fa.confirmPassword')}
+              placeholder={t('auth.form.passwordPlaceholder')}
+            />
 
             {error && (
-              <div className="bg-status-error-bg dark:bg-status-error-bg-dark text-status-error dark:text-status-error-dark px-4 py-3 rounded-lg text-sm">
-                {error}
-              </div>
+              <p className="text-sm text-status-error dark:text-status-error-dark">{error}</p>
             )}
 
-            <div className="flex space-x-3">
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex-1 bg-primary text-white dark:text-primary-on-dark py-2 px-4 rounded-lg hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
-              >
-                {loading ? 'Processing...' : 'Continue'}
-              </button>
+            <div className="flex gap-3">
+              <Button type="submit" fullWidth disabled={loading}>
+                {loading ? t('auth.setup2fa.processing') : t('auth.setup2fa.continue')}
+              </Button>
               {onCancel && (
-                <button
-                  type="button"
-                  onClick={onCancel}
-                  className="px-4 py-2 border border-border dark:border-border-dark rounded-lg hover:bg-background dark:hover:bg-background-dark text-textSecondary dark:text-textSecondary-dark"
-                >
-                  Cancel
-                </button>
+                <Button type="button" variant="outline" onClick={onCancel}>
+                  {t('auth.setup2fa.cancel')}
+                </Button>
               )}
             </div>
           </form>
-        </div>
+        </Card>
       )}
 
       {step === 'qrcode' && (
-            <div className="bg-surface dark:bg-surface-dark rounded-lg shadow-lg p-8 border border-border dark:border dark:border-border-dark">
-          <h2 className="text-2xl font-bold text-textPrimary dark:text-textPrimary-dark mb-4">Scan QR Code</h2>
+        <Card className="p-8">
+          <h2 className="text-2xl font-bold text-textPrimary dark:text-textPrimary-dark mb-4">
+            {t('auth.setup2fa.scanTitle')}
+          </h2>
           <p className="text-textSecondary dark:text-textSecondary-dark mb-6">
-            Open your authenticator app and scan this QR code to add your account.
+            {t('auth.setup2fa.scanDescription')}
           </p>
 
           <div className="flex flex-col items-center space-y-6">
-            <div className="bg-surface dark:bg-surface-dark p-4 rounded-lg border-2 border-border dark:border dark:border-border-dark">
+            <div className="bg-surface dark:bg-surface-dark p-4 rounded-lg border-2 border-border dark:border-border-dark">
               <QRCodeSVG value={totpUri} size={256} />
             </div>
 
             <div className="w-full bg-background dark:bg-background-dark p-4 rounded-lg">
-              <p className="text-sm text-textSecondary dark:text-textSecondary-dark mb-2">Or enter this code manually:</p>
-              <code className="text-sm bg-surface dark:bg-surface-dark px-3 py-2 rounded border border-border dark:border dark:border-border-dark block break-all">
-                {totpUri.split('secret=')[1]?.split('&')[0]}
+              <p className="text-sm text-textSecondary dark:text-textSecondary-dark mb-2">
+                {t('auth.setup2fa.manualCode')}
+              </p>
+              <code className="text-sm bg-surface dark:bg-surface-dark px-3 py-2 rounded border border-border dark:border-border-dark block break-all">
+                {secret}
               </code>
             </div>
 
-            <button
-              onClick={() => setStep('verify')}
-              className="w-full bg-primary text-white dark:text-primary-on-dark py-2 px-4 rounded-lg hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary"
-            >
-              Next: Verify Code
-            </button>
+            <Button fullWidth onClick={() => setStep('verify')}>
+              {t('auth.setup2fa.nextVerify')}
+            </Button>
           </div>
-        </div>
+        </Card>
       )}
 
       {step === 'verify' && (
-        <div className="bg-surface dark:bg-surface-dark rounded-lg shadow-lg p-8 border border-border dark:border dark:border-border-dark">
-          <h2 className="text-2xl font-bold text-textPrimary dark:text-textPrimary-dark mb-4">Verify Your Code</h2>
+        <Card className="p-8">
+          <h2 className="text-2xl font-bold text-textPrimary dark:text-textPrimary-dark mb-4">
+            {t('auth.setup2fa.verifyTitle')}
+          </h2>
           <p className="text-textSecondary dark:text-textSecondary-dark mb-6">
-            Enter the 6-digit code from your authenticator app to complete setup.
+            {t('auth.setup2fa.verifyDescription')}
           </p>
 
           <form onSubmit={handleVerifyCode} className="space-y-4">
-            <div>
-              <label htmlFor="code" className="block text-sm font-medium text-textSecondary dark:text-textSecondary-dark mb-1">
-                Verification Code
-              </label>
-              <input
-                id="code"
-                type="text"
-                value={verificationCode}
-                onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                required
-                maxLength={6}
-                className="w-full px-3 py-2 border border-border dark:border dark:border-border-dark rounded-lg bg-surface dark:bg-surface-dark focus:outline-none focus:ring-2 focus:ring-primary text-center text-2xl tracking-widest"
-                placeholder="000000"
-              />
-            </div>
+            <Input
+              id="code"
+              type="text"
+              inputMode="numeric"
+              value={verificationCode}
+              onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              required
+              maxLength={6}
+              label={t('auth.twoFactor.codeLabel')}
+              placeholder={t('auth.twoFactor.codePlaceholder')}
+              className="text-center text-2xl tracking-widest"
+            />
 
             {error && (
-              <div className="bg-status-error-bg dark:bg-status-error-bg-dark text-status-error dark:text-status-error-dark px-4 py-3 rounded-lg text-sm">
-                {error}
-              </div>
+              <p className="text-sm text-status-error dark:text-status-error-dark">{error}</p>
             )}
 
-            <div className="flex space-x-3">
-              <button
-                type="button"
-                onClick={() => setStep('qrcode')}
-                className="px-4 py-2 border border-border dark:border dark:border-border-dark rounded-lg hover:bg-background dark:hover:bg-background-dark text-textSecondary dark:text-textSecondary-dark"
-              >
-                Back
-              </button>
-              <button
-                type="submit"
-                disabled={loading || verificationCode.length !== 6}
-                className="flex-1 bg-primary text-white dark:text-primary-on-dark py-2 px-4 rounded-lg hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
-              >
-                {loading ? 'Verifying...' : 'Verify & Enable'}
-              </button>
+            <div className="flex gap-3">
+              <Button type="button" variant="outline" onClick={() => setStep('qrcode')}>
+                {t('auth.setup2fa.back')}
+              </Button>
+              <Button type="submit" fullWidth disabled={loading || verificationCode.length !== 6}>
+                {loading ? t('auth.twoFactor.verifyLoading') : t('auth.setup2fa.verifyEnable')}
+              </Button>
             </div>
           </form>
-        </div>
+        </Card>
       )}
 
       {step === 'backup' && (
-        <div className="bg-surface dark:bg-surface-dark rounded-lg shadow-lg p-8 border border-border dark:border dark:border-border-dark">
-          <h2 className="text-2xl font-bold text-status-success dark:text-status-success-dark mb-4">2FA Enabled Successfully!</h2>
+        <Card className="p-8">
+          <h2 className="text-2xl font-bold text-status-success dark:text-status-success-dark mb-4">
+            {t('auth.setup2fa.successTitle')}
+          </h2>
           <p className="text-textSecondary dark:text-textSecondary-dark mb-6">
-            Save these backup codes in a secure location. You can use them to access your account if you lose your authenticator device.
+            {t('auth.setup2fa.successDescription')}
           </p>
 
           <div className="bg-status-warning-bg dark:bg-status-warning-bg-dark rounded-lg p-4 mb-6">
-            <p className="text-sm text-status-warning dark:text-status-warning-dark font-semibold mb-2">Important:</p>
+            <p className="text-sm text-status-warning dark:text-status-warning-dark font-semibold mb-2">
+              {t('auth.setup2fa.important')}
+            </p>
             <p className="text-sm text-textSecondary dark:text-textSecondary-dark">
-              Each backup code can only be used once. Store them securely and do not share them with anyone.
+              {t('auth.setup2fa.backupOnce')}
             </p>
           </div>
 
           <div className="bg-background dark:bg-background-dark p-4 rounded-lg mb-6">
             <div className="grid grid-cols-2 gap-2 mb-4">
-              {backupCodes.map((code, index) => (
-                <code key={index} className="text-sm bg-surface dark:bg-surface-dark px-3 py-2 rounded border border-border dark:border dark:border-border-dark text-center font-mono">
+              {backupCodes.map((code) => (
+                <code
+                  key={code}
+                  className="text-sm bg-surface dark:bg-surface-dark px-3 py-2 rounded border border-border dark:border-border-dark text-center font-mono"
+                >
                   {code}
                 </code>
               ))}
             </div>
-            <button
-              onClick={handleCopyBackupCodes}
-              className="w-full px-4 py-2 border border-border dark:border dark:border-border-dark rounded-lg hover:bg-surface dark:hover:bg-surface-dark text-sm text-textSecondary dark:text-textSecondary-dark"
-            >
-              Copy All Codes
-            </button>
+            <Button variant="outline" fullWidth onClick={handleCopyBackupCodes}>
+              {t('auth.setup2fa.copyCodes')}
+            </Button>
           </div>
 
-          <button
-            onClick={handleComplete}
-            className="w-full bg-primary text-white dark:text-primary-on-dark py-2 px-4 rounded-lg hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary"
-          >
-            Done
-          </button>
-        </div>
+          <Button fullWidth onClick={handleComplete}>
+            {t('auth.setup2fa.done')}
+          </Button>
+        </Card>
       )}
     </div>
   );

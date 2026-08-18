@@ -17,7 +17,38 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-const STORAGE_KEY = "apptemplate-theme";
+const STORAGE_KEY = "baatz-theme";
+
+const CSS_VARS: Record<Theme, Record<string, string>> = {
+  light: {
+    "--color-primary":          "#0057A4",
+    "--color-primary-hover":    "#00457F",
+    "--color-primary-muted":    "#DCEBF8",
+    "--color-secondary":        "#F2A600",
+    "--color-secondary-hover":  "#D98200",
+    "--color-background":       "#F7F9FA",
+    "--color-surface":          "#FFFFFF",
+    "--color-border":           "#D5DBE0",
+    "--color-navbar":           "#0057A4",
+    "--color-text-primary":     "#0F1720",
+    "--color-text-secondary":   "#55636F",
+    "--color-icon":             "#D5DBE0",
+  },
+  dark: {
+    "--color-primary":          "#A8CDEC",
+    "--color-primary-hover":    "#3D8FD6",
+    "--color-primary-muted":    "#073562",
+    "--color-secondary":        "#E0C388",
+    "--color-secondary-hover":  "#F2A600",
+    "--color-background":       "#0F1720",
+    "--color-surface":          "#1F2A35",
+    "--color-border":           "#3A4855",
+    "--color-navbar":           "#0F1720",
+    "--color-text-primary":     "#F7F9FA",
+    "--color-text-secondary":   "#8A97A2",
+    "--color-icon":             "#3A4855",
+  },
+};
 
 const getInitialTheme = (): Theme => {
   if (typeof window === "undefined") {
@@ -44,11 +75,10 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
   useEffect(() => {
     const root = document.documentElement;
 
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
+    root.classList.toggle("dark", theme === "dark");
+
+    const vars = CSS_VARS[theme];
+    Object.entries(vars).forEach(([key, value]) => root.style.setProperty(key, value));
 
     window.localStorage.setItem(STORAGE_KEY, theme);
   }, [theme]);

@@ -17,33 +17,39 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-const STORAGE_KEY = "apptemplate-theme";
+const STORAGE_KEY = "baatz-theme";
 
 // CSS custom properties injected on <html> for each theme.
 // These mirror the tokens in tailwind.config.js so colors are
 // accessible outside Tailwind (e.g. inline styles, canvas, SVG).
 const CSS_VARS: Record<Theme, Record<string, string>> = {
   light: {
-    "--color-primary":          "#3B82F6",
-    "--color-secondary":        "#0EA5E9",
-    "--color-background":       "#F8FAFC",
+    "--color-primary":          "#0057A4",
+    "--color-primary-hover":    "#00457F",
+    "--color-primary-muted":    "#DCEBF8",
+    "--color-secondary":        "#F2A600",
+    "--color-secondary-hover":  "#D98200",
+    "--color-background":       "#F7F9FA",
     "--color-surface":          "#FFFFFF",
-    "--color-border":           "#E2E8F0",
-    "--color-navbar":           "#1D4ED8",
-    "--color-text-primary":     "#0F172A",
-    "--color-text-secondary":   "#64748B",
-    "--color-icon":             "#E2E8F0",
+    "--color-border":           "#D5DBE0",
+    "--color-navbar":           "#0057A4",
+    "--color-text-primary":     "#0F1720",
+    "--color-text-secondary":   "#55636F",
+    "--color-icon":             "#D5DBE0",
   },
   dark: {
-    "--color-primary":          "#3B82F6",
-    "--color-secondary":        "#0EA5E9",
-    "--color-background":       "#0F172A",
-    "--color-surface":          "#1E293B",
-    "--color-border":           "#334155",
-    "--color-navbar":           "#0F172A",
-    "--color-text-primary":     "#F8FAFC",
-    "--color-text-secondary":   "#94A3B8",
-    "--color-icon":             "#334155",
+    "--color-primary":          "#A8CDEC",
+    "--color-primary-hover":    "#3D8FD6",
+    "--color-primary-muted":    "#073562",
+    "--color-secondary":        "#E0C388",
+    "--color-secondary-hover":  "#F2A600",
+    "--color-background":       "#0F1720",
+    "--color-surface":          "#1F2A35",
+    "--color-border":           "#3A4855",
+    "--color-navbar":           "#0F1720",
+    "--color-text-primary":     "#F7F9FA",
+    "--color-text-secondary":   "#8A97A2",
+    "--color-icon":             "#3A4855",
   },
 };
 
